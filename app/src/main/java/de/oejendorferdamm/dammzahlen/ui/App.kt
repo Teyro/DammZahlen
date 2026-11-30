@@ -100,7 +100,7 @@ fun DammZahlenApp(einstellungen: Einstellungen) {
     var neueKarte by remember { mutableStateOf(false) }
     var pinFrage by remember { mutableStateOf(false) }
     var leerenFrage by remember { mutableStateOf(false) }
-    var updateInfo by remember { mutableStateOf<Update.Info?>(null) }
+    var updateInfo by remember { mutableStateOf<de.oejendorferdamm.core.update.GithubUpdate.Info?>(null) }
     var zahlEingabe by remember { mutableStateOf<ZahlEingabe?>(null) }
     var menueTeil by remember { mutableStateOf<de.oejendorferdamm.dammzahlen.model.Teil?>(null) }
     var aufgabenOffen by remember { mutableStateOf(false) }
@@ -572,8 +572,8 @@ private fun Frage(titel: String, text: String, ja: String, onNein: () -> Unit, o
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun EinstellungenFenster(
-    einstellungen: Einstellungen, zustand: TafelZustand, hintergrund: Int, updateInfo: Update.Info?,
-    onHintergrund: (Int) -> Unit, onSchliessen: () -> Unit, onUpdateGefunden: (Update.Info?) -> Unit
+    einstellungen: Einstellungen, zustand: TafelZustand, hintergrund: Int, updateInfo: de.oejendorferdamm.core.update.GithubUpdate.Info?,
+    onHintergrund: (Int) -> Unit, onSchliessen: () -> Unit, onUpdateGefunden: (de.oejendorferdamm.core.update.GithubUpdate.Info?) -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()

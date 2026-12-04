@@ -420,7 +420,7 @@ private fun BlitzPanel(onWahl: (Int) -> Unit, modifier: Modifier) {
 @Composable
 private fun AblaufKarte(titel: String, schritt: Int, anzahl: Int, onZurueck: () -> Unit, onWeiter: () -> Unit, onFertig: () -> Unit, modifier: Modifier) {
     Row(
-        modifier.shadow(6.dp, RoundedCornerShape(50)).clip(RoundedCornerShape(50)).background(Color.White).padding(horizontal = 14.dp, vertical = 10.dp),
+        modifier.schatten(6.dp, RoundedCornerShape(50)).clip(RoundedCornerShape(50)).background(Color.White).padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         RundKnopf("Schritt zurück", onZurueck, aktiviert = schritt > 0) { SymbolBild(Symbol.LINKS, if (schritt > 0) SymbolFarbe else SymbolFarbeSchwach) }
@@ -444,7 +444,7 @@ fun Fenster(titel: String, onAbbrechen: () -> Unit, breite: Int = 900, onZurueck
         contentAlignment = Alignment.Center
     ) {
         Column(
-            Modifier.widthIn(max = breite.dp).fillMaxWidth(0.9f).shadow(16.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp))
+            Modifier.widthIn(max = breite.dp).fillMaxWidth(0.9f).schatten(16.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp))
                 .background(FensterGrund).clickable(remember { MutableInteractionSource() }, null) {}.padding(32.dp)
         ) {
             // Kopf wie in allen Schul-Apps: ‹ zurück (in Unterseiten), Titel, ✕ immer rechts oben
@@ -584,7 +584,8 @@ private fun EinstellungenFenster(
     var fortschritt by remember { mutableFloatStateOf(-1f) }
     var seite by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
     androidx.activity.compose.BackHandler(enabled = seite != null) { seite = null }
-    val titel = when (seite) { "tafel" -> "Tafel"; "kinder" -> "Kindermodus"; "update" -> "Updates"; "ueber" -> "Über DammZahlen"; else -> "Einstellungen" }
+    var leistung by remember { mutableStateOf(einstellungen.leistung) }
+    val titel = when (seite) { "tafel" -> "Tafel"; "leistung" -> "Leistung"; "kinder" -> "Kindermodus"; "update" -> "Updates"; "ueber" -> "Über DammZahlen"; else -> "Einstellungen" }
     de.oejendorferdamm.core.m3.EinstellungenThema {
     val fs = androidx.compose.material3.MaterialTheme.colorScheme
     Box(
@@ -592,7 +593,7 @@ private fun EinstellungenFenster(
         contentAlignment = Alignment.Center
     ) {
         Column(
-            Modifier.widthIn(max = 1000.dp).fillMaxWidth(0.9f).heightIn(max = 980.dp).shadow(16.dp, RoundedCornerShape(28.dp)).clip(RoundedCornerShape(28.dp))
+            Modifier.widthIn(max = 1000.dp).fillMaxWidth(0.9f).heightIn(max = 980.dp).schatten(16.dp, RoundedCornerShape(28.dp)).clip(RoundedCornerShape(28.dp))
                 .background(fs.surfaceContainer).clickable(remember { MutableInteractionSource() }, null) {}
         ) {
         M3Kopf(titel, if (seite != null) ({ seite = null }) else null, onSchliessen)
@@ -606,6 +607,7 @@ private fun EinstellungenFenster(
                     M3Bereich("🧒", Color(0xFF16A34A), "Kindermodus", if (hatPin) "mit PIN geschützt" else "ohne PIN") { seite = "kinder" }
                 }
                 M3Gruppe("Allgemein") {
+                    M3Bereich("⚡", Color(0xFFCA8A04), "Leistung", leistungText(leistung)) { seite = "leistung" }
                     M3Bereich("⬆️", Color(0xFF2563EB), "Updates",
                         updateInfo?.let { "Neue Version ${it.version} verfügbar" } ?: "Installiert: ${BuildConfig.VERSION_NAME} · automatisch prüfen ${if (autoUpdate) "an" else "aus"}",
                         hinweis = updateInfo != null) { seite = "update" }
@@ -637,6 +639,18 @@ private fun EinstellungenFenster(
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         M3Knopf(if (hatPin) "PIN ändern …" else "PIN festlegen …", betont = true) { pinSetzen = true }
                         if (hatPin) M3Knopf("PIN entfernen") { einstellungen.setzePin(null); hatPin = false }
+                    }
+                }
+            }
+            "leistung" -> M3Gruppe {
+                M3Feld {
+                    M3Hinweis("Sparsam: keine Schatten und Feder-Animationen – für die alten, langsamen Boards. Wirkt sofort.")
+                    Spacer(Modifier.height(14.dp))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        val L = de.oejendorferdamm.core.leistung.Leistungsstufe
+                        listOf(L.AUTO to "Automatisch", L.VOLL to "Voll", L.SPAR to "Sparsam").forEach { (w, t) ->
+                            de.oejendorferdamm.core.m3.M3Auswahl(t, leistung == w, { leistung = w; einstellungen.leistung = w; Spar.an = L.sparsam(w) })
+                        }
                     }
                 }
             }
@@ -714,4 +728,10 @@ private fun oeffneFDroidRepo(context: android.content.Context) {
         } catch (_: android.content.ActivityNotFoundException) {}
     }
     android.widget.Toast.makeText(context, "Weder F-Droid noch ein Browser ist installiert", android.widget.Toast.LENGTH_LONG).show()
+}
+
+private fun leistungText(wahl: String) = when (wahl) {
+    de.oejendorferdamm.core.leistung.Leistungsstufe.VOLL -> "Voll – alle Animationen"
+    de.oejendorferdamm.core.leistung.Leistungsstufe.SPAR -> "Sparsam – für langsame Boards"
+    else -> "Automatisch · hier ${de.oejendorferdamm.core.leistung.Leistungsstufe.grund()}"
 }

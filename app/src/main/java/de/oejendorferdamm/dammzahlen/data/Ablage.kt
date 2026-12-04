@@ -45,6 +45,10 @@ class Einstellungen(c: Context) {
     var vorlagenOrdner: String?
         get() = p.getString("vorlagenOrdner", null)
         set(v) = p.edit().putString("vorlagenOrdner", v).apply()
+    /** Leistung: „auto“ (Android < 10, wenig Speicher, < 2,5 GB → sparsam), „voll“ oder „spar“ – siehe damm-core */
+    var leistung: String
+        get() = p.getString("leistung", null) ?: de.oejendorferdamm.core.leistung.Leistungsstufe.AUTO
+        set(v) = p.edit().putString("leistung", v).apply()
     var terme: Boolean
         get() = p.getBoolean("terme", true)
         set(v) = p.edit().putBoolean("terme", v).apply()

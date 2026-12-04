@@ -360,14 +360,16 @@ fun VorlagenFenster(zustand: TafelZustand, einstellungen: Einstellungen, onZu: (
 fun PruefErgebnis(richtig: Int, gesamt: Int, onZu: () -> Unit, modifier: Modifier = Modifier) {
     val groesse = remember { Animatable(0.6f) }
     LaunchedEffect(richtig, gesamt) {
-        groesse.snapTo(0.6f)
-        groesse.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 300f))
+        if (Spar.an) groesse.snapTo(1f) else {
+            groesse.snapTo(0.6f)
+            groesse.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 300f))
+        }
         delay(3500)
         onZu()
     }
     val alles = gesamt > 0 && richtig == gesamt
     Column(
-        modifier.scale(groesse.value).shadow(12.dp, RoundedCornerShape(30.dp)).clip(RoundedCornerShape(30.dp)).background(Color.White)
+        modifier.scale(groesse.value).schatten(12.dp, RoundedCornerShape(30.dp)).clip(RoundedCornerShape(30.dp)).background(Color.White)
             .clickable(onClick = onZu).padding(horizontal = 48.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

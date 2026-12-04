@@ -28,6 +28,8 @@ class MainActivity : ComponentActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         vollbild()
         val einstellungen = Einstellungen(this)
+        de.oejendorferdamm.core.leistung.Leistungsstufe.init(this)
+        de.oejendorferdamm.dammzahlen.ui.Spar.an = de.oejendorferdamm.core.leistung.Leistungsstufe.sparsam(einstellungen.leistung)
         setContent {
             MaterialTheme(colorScheme = lightColorScheme(primary = AkzentBlau)) {
                 DammZahlenApp(einstellungen)

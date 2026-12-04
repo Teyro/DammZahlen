@@ -3,6 +3,8 @@
  */
 package de.oejendorferdamm.dammzahlen.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -77,7 +79,7 @@ fun RundKnopf(
     Box(
         modifier = modifier
             .size(KnopfDurchmesser)
-            .shadow(2.dp, CircleShape)
+            .schatten(2.dp, CircleShape)
             .clip(CircleShape)
             .background(if (ausgewaehlt) KnopfAktiv else KnopfFarbe)
             .clickable(enabled = aktiviert, role = Role.Button, onClick = onClick)
@@ -92,7 +94,7 @@ fun RundKnopf(
 fun PanelRahmen(modifier: Modifier = Modifier, inhalt: @Composable () -> Unit) {
     Box(
         modifier = modifier
-            .shadow(6.dp, RoundedCornerShape(10.dp))
+            .schatten(6.dp, RoundedCornerShape(10.dp))
             .clip(RoundedCornerShape(10.dp))
             .background(PanelFarbe)
             .clickable(remember { MutableInteractionSource() }, null) {}
@@ -107,7 +109,7 @@ fun TextKnopf(text: String, modifier: Modifier = Modifier, hervorgehoben: Boolea
     Box(
         modifier
             .drueckFeder(quelle)
-            .shadow(if (hervorgehoben) 0.dp else 2.dp, RoundedCornerShape(50))
+            .schatten(if (hervorgehoben) 0.dp else 2.dp, RoundedCornerShape(50))
             .clip(RoundedCornerShape(50))
             .background(if (hervorgehoben) Dunkel else Color.White)
             .clickable(quelle, androidx.compose.material3.ripple(), role = Role.Button, onClick = onClick)
@@ -123,7 +125,7 @@ fun TextKnopf(text: String, modifier: Modifier = Modifier, hervorgehoben: Boolea
 fun Modifier.drueckFeder(quelle: MutableInteractionSource): Modifier {
     val gedrueckt by quelle.collectIsPressedAsState()
     val faktor by androidx.compose.animation.core.animateFloatAsState(
-        if (gedrueckt) 0.92f else 1f, androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 600f), label = "feder"
+        if (gedrueckt && !Spar.an) 0.92f else 1f, androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 600f), label = "feder"
     )
     return this.scale(faktor)
 }
@@ -133,7 +135,7 @@ fun Modifier.drueckFeder(quelle: MutableInteractionSource): Modifier {
 fun FensterKnopf(beschreibung: String, onClick: () -> Unit, inhalt: @Composable BoxScope.() -> Unit) {
     val quelle = remember { MutableInteractionSource() }
     Box(
-        Modifier.drueckFeder(quelle).size(72.dp).shadow(3.dp, CircleShape).clip(CircleShape).background(Color.White)
+        Modifier.drueckFeder(quelle).size(72.dp).schatten(3.dp, CircleShape).clip(CircleShape).background(Color.White)
             .clickable(quelle, androidx.compose.material3.ripple(), role = Role.Button, onClick = onClick)
             .semantics { contentDescription = beschreibung },
         contentAlignment = Alignment.Center, content = inhalt
@@ -213,3 +215,10 @@ fun SymbolBild(symbol: Symbol, farbe: Color, modifier: Modifier = Modifier.size(
         }
     }
 }
+
+/** Sparmodus (alte CTOUCH-Boards): keine Schatten, keine Feder-Animationen. Aus der Einstellung „Leistung“. */
+object Spar { var an by androidx.compose.runtime.mutableStateOf(false) }
+
+/** Schatten nur bei voller Leistung – auf schwachen GPUs kostet jeder Schatten ein eigenes Zeichnen */
+fun Modifier.schatten(hoehe: androidx.compose.ui.unit.Dp, form: androidx.compose.ui.graphics.Shape): Modifier =
+    if (Spar.an || hoehe.value <= 0f) this else shadow(hoehe, form)

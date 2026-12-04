@@ -43,3 +43,10 @@ Die Lehrkraft legt Material auf die Tafel, die Kinder schieben, wenden und legen
 
 Freie Software unter der **GNU GPL v3** (siehe `LICENSE`).
 Schrift: **Grundschrift** von Christian Urff (www.urff.info), Lizenz [CC BY 3.0](http://creativecommons.org/licenses/by/3.0/).
+
+## Installieren über F-Droid
+
+Alle Damm-Apps gibt es im eigenen F-Droid-Repo – mit automatischen Updates:
+**https://teyro.github.io/damm-fdroid/** (Anleitung und QR-Code).
+In F-Droid unter *Einstellungen → Paketquellen → +* diese Adresse eintragen:
+`https://teyro.github.io/damm-fdroid/repo?fingerprint=db7f158b6eb2c7eb17e79aa4a9ae0e9487c3c2228fe7de60b37a1979408c0604`

@@ -1,0 +1,2 @@
+8.40 MB app/build/outputs/apk/debug/app-debug.apk
+1.11 MB app/build/outputs/apk/release/app-release-unsigned.apk

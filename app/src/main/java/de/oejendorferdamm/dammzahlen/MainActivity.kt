@@ -28,6 +28,8 @@ class MainActivity : ComponentActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         vollbild()
         val einstellungen = Einstellungen(this)
+        // Seit 26.12.13 holt der DammLauncher die Updates: das eigene automatische Suchen einmal ausschalten (auch wenn es an war)
+        de.oejendorferdamm.core.update.LauncherUpdates.einmalAusschalten(this) { einstellungen.autoUpdate = false }
         de.oejendorferdamm.core.leistung.Leistungsstufe.init(this)
         de.oejendorferdamm.dammzahlen.ui.Spar.an = de.oejendorferdamm.core.leistung.Leistungsstufe.sparsam(einstellungen.leistung)
         setContent {

@@ -609,7 +609,7 @@ private fun EinstellungenFenster(
                 M3Gruppe("Allgemein") {
                     M3Bereich("⚡", Color(0xFFCA8A04), "Leistung", leistungText(leistung)) { seite = "leistung" }
                     M3Bereich("⬆️", Color(0xFF2563EB), "Updates",
-                        updateInfo?.let { "Neue Version ${it.version} verfügbar" } ?: "Installiert: ${BuildConfig.VERSION_NAME} · automatisch prüfen ${if (autoUpdate) "an" else "aus"}",
+                        updateInfo?.let { "Neue Version ${it.version} verfügbar" } ?: "Installiert: ${BuildConfig.VERSION_NAME} · ${if (autoUpdate) "sucht auch selbst" else "über den DammLauncher"}",
                         hinweis = updateInfo != null) { seite = "update" }
                     M3Bereich("ℹ️", Color(0xFF6B7280), "Über DammZahlen", "Version ${BuildConfig.VERSION_NAME} · Schrift · Datenschutz") { seite = "ueber" }
                 }
@@ -654,41 +654,13 @@ private fun EinstellungenFenster(
                     }
                 }
             }
-            "update" -> M3Gruppe {
-                M3Feld {
-                    M3Hinweis("Installiert: ${BuildConfig.VERSION_NAME}" + (updateInfo?.let { " · Neu: ${it.version}" } ?: "") + (if (updateText.isNotEmpty()) " · $updateText" else ""))
-                    M3Schalter("Automatisch nach dem Start prüfen", autoUpdate) { autoUpdate = it; einstellungen.autoUpdate = it }
-                }
-                M3Feld {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        updateInfo?.let { info ->
-                            M3Knopf(if (fortschritt >= 0f) "Lädt … ${(fortschritt * 100).toInt()} %" else "Version ${info.version} installieren", betont = true) {
-                                if (!Update.darfInstallieren(context)) { Update.erlaubnisOeffnen(context); updateText = "Bitte „Apps installieren“ erlauben, dann noch einmal tippen"; return@M3Knopf }
-                                if (fortschritt >= 0f) return@M3Knopf
-                                fortschritt = 0f
-                                scope.launch {
-                                    try {
-                                        val apk = Update.laden(context, info) { p -> fortschritt = p }
-                                        Update.installieren(context, apk)
-                                    } catch (e: Exception) {
-                                        updateText = e.message ?: "Fehler"
-                                    }
-                                    fortschritt = -1f
-                                }
-                            }
-                        }
-                        M3Knopf("Jetzt nach Updates suchen", betont = updateInfo == null) {
-                            updateText = "Sucht …"
-                            scope.launch {
-                                val i = Update.pruefen()
-                                val neu = i?.takeIf { Update.istNeuer(it.version, BuildConfig.VERSION_NAME) }
-                                onUpdateGefunden(neu)
-                                updateText = when { i == null -> "GitHub nicht erreichbar"; neu == null -> "Auf dem neuesten Stand"; else -> "Neue Version ${neu.version}" }
-                            }
-                        }
-                        M3Knopf("Damm-Apps in F-Droid hinzufügen") { oeffneFDroidRepo(context) }
-                    }
-                }
+            "update" -> {
+                // einheitlicher Update-Bereich aller Damm-Apps (damm-core) – normalerweise kümmert sich der DammLauncher
+                de.oejendorferdamm.core.update.UpdateBereich(
+                    app = "DammZahlen", version = BuildConfig.VERSION_NAME, quelle = remember { de.oejendorferdamm.core.update.GithubUpdate("DammZahlen") },
+                    autoUpdate = autoUpdate, onAutoUpdate = { autoUpdate = it; einstellungen.autoUpdate = it }, bekannt = updateInfo,
+                )
+                M3Knopf("Damm-Apps in F-Droid hinzufügen") { oeffneFDroidRepo(context) }
             }
             else -> M3Gruppe {
                 M3Feld {

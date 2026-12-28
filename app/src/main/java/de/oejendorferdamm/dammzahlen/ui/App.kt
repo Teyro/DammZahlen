@@ -138,6 +138,10 @@ fun DammZahlenApp(einstellungen: Einstellungen) {
         when {
             zahlEingabe != null -> zahlEingabe = null
             menueTeil != null -> menueTeil = null
+            pinFrage -> pinFrage = false
+            leerenFrage -> leerenFrage = false
+            karte != null -> karte = null
+            neueKarte -> neueKarte = false
             aufgabenOffen -> aufgabenOffen = false
             vorlagenOffen -> vorlagenOffen = false
             panel != null -> panel = null

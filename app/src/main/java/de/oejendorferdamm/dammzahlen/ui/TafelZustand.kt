@@ -94,6 +94,7 @@ class TafelZustand(start: List<Seite>, aktiv: Int) {
 
     fun rueckgaengig() {
         val vorher = zurueck.removeLastOrNull() ?: return
+        marken = emptyMap()
         seiten = seiten.toMutableList().also { it[aktiv] = vorher }
         kannZurueck = zurueck.isNotEmpty()
     }
@@ -288,6 +289,7 @@ class TafelZustand(start: List<Seite>, aktiv: Int) {
     }
 
     fun seiteLoeschen() {
+        ablaufBeenden() // sonst überschriebe der nächste Schritt die Nachbarseite
         if (seiten.size <= 1) { setzeSeite(Seite()); return }
         seiten = seiten.toMutableList().also { it.removeAt(aktiv) }
         aktiv = aktiv.coerceAtMost(seiten.lastIndex)

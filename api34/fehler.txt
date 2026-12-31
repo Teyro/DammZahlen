@@ -1,0 +1,8 @@
+SCHRIFTDIENST       -> 7010:de.oejendorferdamm.dammzahlen/u0a192 s0/2 u1/3 +1s241ms
+SCHRIFTDIENST       -> 7010:de.oejendorferdamm.dammzahlen/u0a192 s0/2 u1/3 +1s959ms
+SCHRIFTDIENST       -> 7010:de.oejendorferdamm.dammzahlen/u0a192 s0/2 u1/3 +2s677ms
+SCHRIFTDIENST       -> 7010:de.oejendorferdamm.dammzahlen/u0a192 s0/2 u1/3 +3s394ms
+SCHRIFTDIENST       -> 7010:de.oejendorferdamm.dammzahlen/u0a192 s0/2 u1/3 +4s112ms
+SCHRIFTDIENST       -> 7010:de.oejendorferdamm.dammzahlen/u0a192 s0/2 u1/3 +4s829ms
+SCHRIFTDIENST       -> 7010:de.oejendorferdamm.dammzahlen/u0a192 s0/2 u1/3 +523ms
+SCHRIFTDIENST       -> 7010:de.oejendorferdamm.dammzahlen/u0a192 s0/2 u1/3 +5s546ms

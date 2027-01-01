@@ -12,7 +12,7 @@ permissions:
   contents: write
 
 env:
-  VARIANTE: debug
+  VARIANTE: pruefung
 
 jobs:
   pruefen:
